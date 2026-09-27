@@ -3439,15 +3439,47 @@ void MainWindow::fillContainer()
     if (dlg.exec() != QDialog::Accepted)
         return;
 
-    const QVector<build::FillRequest> requests = dlg.requests();
+    QVector<build::FillRequest> requests = dlg.requests();
+    const build::Container container = dlg.container();
+    const QVector<MoleculeViewer::Atom> existing = m_moleculeView->getCurrentFrameAtoms();
+    const double volume = build::containerVolume(container);
+
+    // Fill up to the target density: whatever the scene and the fixed-count rows
+    // do not yet bring. Claude Generated 2026.
+    if (dlg.fillToDensity()) {
+        double massPresent = build::totalMass(existing);
+        for (const build::FillRequest& request : requests)
+            massPresent += request.count * build::totalMass(request.fragment->atoms);
+        const build::Fragment* solvent = dlg.fillMolecule();
+        const int copies = build::copiesForDensity(dlg.targetDensity(), volume, massPresent,
+            build::totalMass(solvent->atoms));
+        if (copies > 0)
+            requests.append({ solvent, copies });
+    }
+    int total = 0;
+    for (const build::FillRequest& request : requests)
+        total += request.count;
+    if (total > build::kMaxFillCopies) {
+        QMessageBox::warning(this, tr("Fill Container"),
+            tr("This fill needs %1 molecules; at most %2 are packed at once. Use a smaller container.")
+                .arg(total).arg(build::kMaxFillCopies));
+        return;
+    }
     if (requests.isEmpty()) {
-        statusBar()->showMessage(tr("Nothing to fill — set a copy count above zero."), 5000);
+        statusBar()->showMessage(dlg.fillToDensity()
+                ? tr("Nothing to fill — the container is already at the target density.")
+                : tr("Nothing to fill — set a copy count above zero."),
+            5000);
         return;
     }
 
-    const build::Container container = dlg.container();
-    const build::FillResult result = build::fillContainer(requests, container,
-        m_moleculeView->getCurrentFrameAtoms(), dlg.minDistance(), 2000, dlg.seed());
+    build::FillOptions options;
+    options.minDistance = dlg.minDistance();
+    options.seed = dlg.seed();
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const build::FillResult result = build::fillContainer(requests, container, existing,
+        m_moleculeView->getCurrentFrameBonds(), options);
+    QApplication::restoreOverrideCursor();
 
     if (result.atoms.isEmpty()) {
         statusBar()->showMessage(
@@ -3455,7 +3487,8 @@ void MainWindow::fillContainer()
         return;
     }
 
-    m_moleculeView->appendMolecule(result.atoms, result.bonds, /*startPlacement=*/false);
+    m_moleculeView->appendMolecule(result.atoms, result.bonds, /*startPlacement=*/false,
+        result.existingPositions, /*bondsComplete=*/true);
 
     if (dlg.applyToWall() && m_simulationControlWidget) {
         SimulationConfig cfg = m_simulationControlWidget->currentConfig();
@@ -3472,14 +3505,16 @@ void MainWindow::fillContainer()
         m_simulationControlWidget->applyConfig(cfg);
     }
 
-    if (result.placed < result.requested) {
-        statusBar()->showMessage(
-            tr("Placed %1 of %2 molecules — the container is full.")
-                .arg(result.placed).arg(result.requested), 8000);
-    } else {
-        statusBar()->showMessage(
-            tr("Placed %1 molecules (%2 atoms).").arg(result.placed).arg(result.atoms.size()), 5000);
+    QString message = result.placed < result.requested
+        ? tr("Placed %1 of %2 molecules — the container is full.").arg(result.placed).arg(result.requested)
+        : tr("Placed %1 molecules (%2 atoms).").arg(result.placed).arg(result.atoms.size());
+    if (volume > 0.0) {
+        const double density = build::densityOf(build::totalMass(existing) + build::totalMass(result.atoms), volume);
+        message += QLatin1Char(' ') + tr("Density %1 g/cm³.").arg(density, 0, 'f', 3);
     }
+    if (result.movedExisting > 0)
+        message += QLatin1Char(' ') + tr("%n molecule(s) moved aside.", nullptr, result.movedExisting);
+    statusBar()->showMessage(message, 8000);
 }
 
 // Claude Generated 2026 - One-click PNG export into the working directory
@@ -5058,6 +5093,7 @@ void MainWindow::createDockWidgets()
 
         EditToolContext editContext;
         editContext.viewer = m_moleculeView;
+        editContext.workingDirectory = [this] { return m_workingDirectory; };
         // Read at call time, not now: the Simulation dock does not exist yet at
         // registration. Same path the Fill dialog takes. Claude Generated 2026.
         editContext.setContainerWall = [this](const ToolContainer& wall, QString* error) {
@@ -5088,8 +5124,8 @@ void MainWindow::createDockWidgets()
                 error->clear();
             return true;
         };
-        // fill_container packs into this when asked to keep the container's size;
-        // clear_scene switches it off. Claude Generated 2026.
+        // fill_container packs into this by default when one is set (it keeps its
+        // size); clear_scene switches it off. Claude Generated 2026.
         editContext.containerWall = [this](ToolContainer* wall) {
             if (!m_simulationControlWidget || !wall)
                 return false;
