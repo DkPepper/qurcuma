@@ -2,6 +2,10 @@
 
 Newest first; one line per fact. Entries from August 2026 and earlier: [docs/changelog/AIChangelog_2026-08-and-earlier.md](docs/changelog/AIChangelog_2026-08-and-earlier.md).
 
+## Dezember 2026 - Beispiel-Lessons
+
+- **File ▸ Lesson ▸ Example Lessons** (🤖, gebaut, in der GUI nicht geprüft): Ammoniak, Haber-Bosch, Döbereiner, H2 auf Platin, heiße Gasmischungen.
+
 ## Oktober 2026 - README und Docs
 
 - **README**: Abschnitte Remote Computing, Assistant and Scripts und VR; Requirements nennen die optionalen Qt-Module (WebSockets, Network, Quick 3D XR) und libssh mit ihren CMake-Schaltern; curcuma, CuteChart und CuteChat kommen per FetchContent, nicht als Submodul. Die Aussagen stammen aus `CMakeLists.txt` und den Docs, die GUI wurde dafür nicht gestartet.

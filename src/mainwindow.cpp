@@ -998,6 +998,34 @@ void MainWindow::createMenus()
             startDir, tr("Qurcuma Lesson (*.qlesson.json *.json);;All Files (*)"));
         if (!path.isEmpty()) m_lessonController->openLesson(path);
     });
+    // Example lessons are compiled in (resources.qrc, prefix /lessons). A lesson unpacks next
+    // to its file, so the chosen one is first copied to the writable app-data folder.
+    QMenu* exampleMenu = lessonMenu->addMenu(tr("&Example Lessons"));
+    const QStringList exampleLessons = QDir(QStringLiteral(":/lessons")).entryList({QStringLiteral("*.qlesson.json")});
+    for (const QString& name : exampleLessons) {
+        // Menu label: the lesson's own title, the file name only if it has none.
+        QString title = name;
+        title.remove(QStringLiteral(".qlesson.json"));
+        QFile res(QStringLiteral(":/lessons/") + name);
+        if (res.open(QIODevice::ReadOnly)) {
+            const QString t = QJsonDocument::fromJson(res.readAll()).object().value("meta").toObject().value("title").toString();
+            if (!t.isEmpty()) title = t;
+        }
+        connect(exampleMenu->addAction(title), &QAction::triggered, this, [this, name]() {
+            const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+                + QStringLiteral("/lessons");
+            QDir().mkpath(dir);
+            const QString target = dir + QLatin1Char('/') + name;
+            QFile::remove(target);
+            if (!QFile::copy(QStringLiteral(":/lessons/") + name, target)) {
+                QMessageBox::warning(this, tr("Open Lesson"), tr("Could not write %1").arg(target));
+                return;
+            }
+            QFile::setPermissions(target, QFile::ReadOwner | QFile::WriteOwner);
+            m_lessonController->openLesson(target);
+        });
+    }
+    exampleMenu->setEnabled(!exampleLessons.isEmpty());
     QAction* addStructAction = lessonMenu->addAction(tr("&Add Current Structure to Lesson..."));
     connect(addStructAction, &QAction::triggered, this,
         [this]() { m_lessonController->addCurrentStructure(m_currentMoleculeFilePath); });
