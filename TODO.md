@@ -11,6 +11,7 @@ Open code tasks only, at most 3 lines each. Feature wishes: `docs/ROADMAP.md`. P
 - Lessons: result/target fields reserved in the schema, not implemented; no barostat, "pressure" is wall volume only.
 
 ## LLM assistant
+- Solvent boxes: check the liquid densities in `src/fragmentlibrary.cpp` against a source; `fill_container` and the Fill Container dialog are untested in the GUI.
 - Remembered models are stored under `llm/models/<profile>` (was `llm/model/<profile>`); the model is chosen once again after the update.
 
 ## Remote
