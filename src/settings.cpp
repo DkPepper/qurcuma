@@ -350,6 +350,18 @@ void Settings::setVrTextSizeLevel(int level)
     m_settings.sync();
 }
 
+// Claude Generated 2026 - VR panel language
+QString Settings::vrLanguage() const
+{
+    return m_settings.value(QStringLiteral("vr/language")).toString();
+}
+
+void Settings::setVrLanguage(const QString& code)
+{
+    m_settings.setValue(QStringLiteral("vr/language"), code);
+    m_settings.sync();
+}
+
 // Claude Generated 2026 - "Use Invocation Directory" preference
 bool Settings::useInvocationDirectoryEnabled() const
 {

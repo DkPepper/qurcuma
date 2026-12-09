@@ -5611,6 +5611,7 @@ bool MoleculeViewer::setVrActive(bool on)
     m_vr->setHandInput(m_vrHandInput);   // before start(): the scene is laid out for the right mode
     m_vr->setWalkSpeedLevel(m_vrWalkSpeedLevel);
     m_vr->setTextSizeLevel(m_vrTextSizeLevel);
+    m_vr->setLanguage(m_vrLanguage);
     if (!m_vr->start()) {
         delete m_vr;
         m_vr = nullptr;
@@ -5642,6 +5643,7 @@ bool MoleculeViewer::setVrActive(bool on)
     connect(m_vr, &VrSession::handInputChanged, this, [this] { setVrHandInput(m_vr->handInput()); });
     connect(m_vr, &VrSession::walkSpeedLevelChanged, this, [this] { setVrWalkSpeedLevel(m_vr->walkSpeedLevel()); });
     connect(m_vr, &VrSession::textSizeLevelChanged, this, [this] { setVrTextSizeLevel(m_vr->textSizeLevel()); });
+    connect(m_vr, &VrSession::languageChanged, this, [this] { setVrLanguage(m_vr->language()); });
     connect(m_vr, &VrSession::grabReleased, this, [this](int source) { emit atomGrabReleased(source); });
     connect(m_vr, &VrSession::command, this, [this](const QString& name) {
         if (name == QLatin1String("playPause"))
@@ -5661,7 +5663,7 @@ bool MoleculeViewer::setVrActive(bool on)
     // Play/pause from the desktop bar or the headset updates the transport panel's label.
     connect(this, &MoleculeViewer::animationStateChanged, m_vr, [this] { updateVrStatus(); });
     m_vr->setSimulationActive(m_simulationActive);
-    m_vr->setSimulationStatus(m_vrSimPaused, m_vrSimMessage);
+    m_vr->setSimulationStatus(m_vrSimPaused, m_vrSimMessage, m_vrSimAborted);
     m_vr->setSimulationMode(m_vrSimMode);
     m_vr->setStructure(m_vrStructureFile, m_vrStructureTitle);
     m_vr->setTemperature(m_vrTemperature);
@@ -5704,13 +5706,14 @@ void MoleculeViewer::updateVrStatus()
 #endif
 }
 
-void MoleculeViewer::setVrSimulationStatus(bool paused, const QString& message)
+void MoleculeViewer::setVrSimulationStatus(bool paused, const QString& message, bool aborted)
 {
     m_vrSimPaused = paused;
     m_vrSimMessage = message;
+    m_vrSimAborted = aborted;
 #ifdef QURCUMA_HAS_XR
     if (m_vr)
-        m_vr->setSimulationStatus(paused, message);
+        m_vr->setSimulationStatus(paused, message, aborted);
 #endif
 }
 
@@ -5782,6 +5785,21 @@ void MoleculeViewer::setVrTextSizeLevel(int level)
         m_vr->setTextSizeLevel(level);
 #endif
     emit vrTextSizeLevelChanged(level);
+}
+
+// Claude Generated 2026 - Headset panel language; kept for the next session when none runs.
+void MoleculeViewer::setVrLanguage(const QString& code)
+{
+    if (code == m_vrLanguage)
+        return;
+    m_vrLanguage = code;
+#ifdef QURCUMA_HAS_XR
+    if (m_vr) {
+        m_vr->setLanguage(code);
+        m_vrLanguage = m_vr->language();   // "en" when the translation could not be loaded
+    }
+#endif
+    emit vrLanguageChanged(m_vrLanguage);
 }
 
 // Claude Generated 2026 - Guided tutorial in the headset, started from the desktop (demo supervisor).

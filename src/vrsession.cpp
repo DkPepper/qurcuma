@@ -18,6 +18,7 @@
 #include "vrsession.h"
 
 #include "scenecontroller.h"
+#include "vrtranslation.h"
 #include "xrscenebridge.h"
 
 #include <QQmlComponent>
@@ -43,6 +44,8 @@ bool VrSession::start()
     if (!m_scene)
         return false;
 
+    // Before the QML is created, so the panels open in the chosen language.
+    m_language = VrTranslation::install(m_language);
     m_instancing = new XrSceneBridge(m_scene, this);
     m_engine = std::make_unique<QQmlEngine>();
     m_engine->rootContext()->setContextProperty(QStringLiteral("controller"), m_scene);
@@ -118,12 +121,13 @@ void VrSession::setStatus(int frame, int frameCount, bool playing, const QString
     emit statusChanged();
 }
 
-void VrSession::setSimulationStatus(bool paused, const QString& message)
+void VrSession::setSimulationStatus(bool paused, const QString& message, bool aborted)
 {
-    if (paused == m_simulationPaused && message == m_simulationMessage)
+    if (paused == m_simulationPaused && message == m_simulationMessage && aborted == m_simulationAborted)
         return;
     m_simulationPaused = paused;
     m_simulationMessage = message;
+    m_simulationAborted = aborted;
     emit simulationStatusChanged();
 }
 
@@ -246,4 +250,26 @@ void VrSession::setTextSizeLevel(int level)
         return;
     m_textSizeLevel = level;
     emit textSizeLevelChanged();
+}
+
+// Claude Generated 2026 - Language of the headset panels. While a session runs the translator is
+// swapped and every qsTrId binding re-evaluated; otherwise start() installs it.
+void VrSession::setLanguage(const QString& code)
+{
+    if (code == m_language)
+        return;
+    m_language = code;
+    if (m_engine) {
+        m_language = VrTranslation::install(code);
+        m_engine->retranslate();
+    }
+    emit languageChanged();
+}
+
+QVariantList VrSession::languages() const
+{
+    QVariantList list;
+    for (const QString& code : VrTranslation::availableLanguages())
+        list.append(QVariantMap { { "code", code }, { "name", VrTranslation::nativeName(code) } });
+    return list;
 }

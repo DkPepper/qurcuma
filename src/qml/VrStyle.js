@@ -73,7 +73,6 @@ var listRowHeight = 36
 // cautious default, the stick answers with tilt^walkCurve (fine control near the centre) and the
 // speed eases in and out over walkEaseSeconds instead of jumping.
 var walkSpeeds = [15, 35, 90]               // cm/s at full tilt: Slow, Normal (default), Fast
-var walkSpeedNames = ["Slow", "Normal", "Fast"]
 var walkCurve = 2
 var walkEaseSeconds = 0.35   // time constant of the speed's approach to the stick's target
 var vignetteMaxOpacity = 0.75   // comfort vignette at full walking speed (0 = off)
@@ -109,7 +108,6 @@ var tempRangeStep = 50       // K per press of the min / max buttons
 // ---- text size (Claude Generated 2026) -----------------------------------------------------------
 // Panel scale factors for VrSession.textSizeLevel: everything on the panels grows together.
 var textScales = [1.0, 1.2, 1.4]
-var textScaleNames = ["Normal", "Large", "XL"]
 
 // ---- layout (Claude Generated 2026) ---------------------------------------------------------------
 // UX test 2026-10: "no overlap of molecule and control panels in the default layout". VrScene derives

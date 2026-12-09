@@ -407,6 +407,9 @@ Node {
                     textSizeLevel: scene.session.textSizeLevel || 0
                     onWalkSpeedChosen: (level) => scene.session.walkSpeedLevel = level
                     onTextSizeChosen: (level) => scene.session.textSizeLevel = level
+                    languages: scene.session.languages || []
+                    language: scene.session.language || "en"
+                    onLanguageChosen: (code) => scene.session.language = code
                     onSizeDown: scene.zoomMolecule(0.8)
                     onSizeUp: scene.zoomMolecule(1.25)
                     onInputChosen: (hands) => scene.session.handInput = hands
@@ -474,13 +477,21 @@ Node {
                 distance: simulationHost.placeDistance - 6
                 panel: VrNumberPad {
                     readonly property bool editsMax: scene.keypadTarget === "max"
-                    title: editsMax ? "Max temperature" : "Min temperature"
+                    title: editsMax
+                           //% "Max temperature"
+                           ? qsTrId("vr.keypad.maxTemperature")
+                           //% "Min temperature"
+                           : qsTrId("vr.keypad.minTemperature")
                     unit: "K"
                     initialValue: editsMax ? scene.session.temperatureMax : scene.session.temperatureMin
                     maximumValue: 100000
                     minimumValue: editsMax ? scene.session.temperatureMin + 1 : 0
-                    rangeHint: editsMax ? "above the minimum (" + scene.session.temperatureMin.toFixed(0) + " K)"
-                                        : "0 K or more"
+                    rangeHint: editsMax
+                               //: %1 is the minimum temperature in kelvin
+                               //% "above the minimum (%1 K)"
+                               ? qsTrId("vr.keypad.aboveMinimum").arg(scene.session.temperatureMin.toFixed(0))
+                               //% "0 K or more"
+                               : qsTrId("vr.keypad.zeroOrMore")
                     open: scene.keypadTarget !== ""
                     onAccepted: (value) => {
                         if (editsMax)

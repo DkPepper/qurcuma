@@ -31,21 +31,24 @@ Rectangle {
 
         VrButton {
             width: bar.buttonWidth
-            text: "Simulation"
+            //% "Simulation"
+            text: qsTrId("vr.menu.simulation")
             tone: "ghost"
             highlighted: bar.vrScene.simulationVisible
             onClicked: bar.vrScene.simulationVisible = !bar.vrScene.simulationVisible
         }
         VrButton {
             width: bar.buttonWidth
-            text: "Structure"
+            //% "Structure"
+            text: qsTrId("vr.menu.structure")
             tone: "ghost"
             highlighted: bar.vrScene.structureVisible
             onClicked: bar.vrScene.structureVisible = !bar.vrScene.structureVisible
         }
         VrButton {
             width: bar.buttonWidth
-            text: "View"
+            //% "View"
+            text: qsTrId("vr.menu.view")
             tone: "ghost"
             highlighted: bar.vrScene.viewVisible
             onClicked: bar.vrScene.viewVisible = !bar.vrScene.viewVisible
@@ -57,14 +60,16 @@ Rectangle {
         }
         VrButton {
             width: bar.buttonWidth
-            text: "?  Help"
+            //% "Help"
+            text: "?  " + qsTrId("vr.menu.help")
             tone: "ghost"
             highlighted: bar.vrScene.helpVisible
             onClicked: bar.vrScene.helpVisible = !bar.vrScene.helpVisible
         }
         VrButton {
             width: bar.buttonWidth
-            text: "Tutorial"
+            //% "Tutorial"
+            text: qsTrId("vr.menu.tutorial")
             tone: "ghost"
             highlighted: bar.vrScene.tutorialVisible
             onClicked: {

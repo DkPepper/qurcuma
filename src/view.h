@@ -528,7 +528,7 @@ public slots:
     void setVrTemperature(double kelvin);          // thermostat target shown on the headset panel
     void setVrSystemTemperature(double kelvin);    // instantaneous MD temperature (0 = none)
     void setVrTemperatureRange(double minimum, double maximum);  // range of the headset temperature slider
-    void setVrSimulationStatus(bool paused, const QString& message);  // run paused / last run's end line
+    void setVrSimulationStatus(bool paused, const QString& message, bool aborted = false);  // run paused / last run's end line
     void setVrSimulationMode(const QString& mode);  // "md" / "opt" while a run is active, else empty
     void setVrStructure(const QString& fileName, const QString& title);  // structure named on the headset panel
     /// Headset sky box panorama and 3D scene; @p sceneScale = cm per scene unit (100 = metres).
@@ -542,6 +542,9 @@ public slots:
     int vrWalkSpeedLevel() const { return m_vrWalkSpeedLevel; }
     void setVrTextSizeLevel(int level);
     int vrTextSizeLevel() const { return m_vrTextSizeLevel; }
+    /// Language of the headset panels ("en", "de"; VrTranslation); kept for the next session. Claude Generated 2026.
+    void setVrLanguage(const QString& code);
+    QString vrLanguage() const { return m_vrLanguage; }
     /// Open the guided tutorial in the headset; false without a VR session. Claude Generated 2026.
     bool startVrTutorial();
     void updateVrStatus();  // refresh the in-headset panel text (no-op without a session)
@@ -553,6 +556,8 @@ signals:
     /// Headset comfort levels changed (desktop menu or the headset's View panel).
     void vrWalkSpeedLevelChanged(int level);
     void vrTextSizeLevelChanged(int level);
+    /// Headset language changed (desktop menu or the headset's View panel).
+    void vrLanguageChanged(const QString& code);
     /// Headset panel asked for a simulation action ("simStartMD", "simStartOpt", "simStop", "simPause",
     /// "simTempUp", "simTempDown"); MainWindow owns the simulation and carries it out.
     void vrSimulationCommand(const QString& name);
@@ -863,6 +868,7 @@ private:
     QString m_vrMethod;
     bool m_vrSimPaused = false;
     QString m_vrSimMessage;     // "Finished: ..." / "Aborted: ..." of the last run, for the headset
+    bool m_vrSimAborted = false;  // that run was aborted (the message is translated, no prefix test)
     QString m_vrSimMode;        // "md" / "opt" while a run is active
     QString m_vrStructureFile;  // file name and molecule name of the structure shown
     QString m_vrStructureTitle;
@@ -872,6 +878,7 @@ private:
     bool m_vrHandInput = false;            // headset input: hands (pinch) instead of controllers
     int m_vrWalkSpeedLevel = 1;            // headset walking speed: 0 slow, 1 normal, 2 fast
     int m_vrTextSizeLevel = 0;             // headset text size: 0 normal, 1 large, 2 extra large
+    QString m_vrLanguage = QStringLiteral("en");  // headset panel language (VrTranslation code)
     QWidget* m_controlPanel = nullptr;
 
     // Claude Generated - Frame control widgets (shown/hidden based on frame count)

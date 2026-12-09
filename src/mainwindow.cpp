@@ -8,6 +8,9 @@
 #endif
 #include "simulationcontrolwidget.h"  // Claude Generated - Interactive Simulation Integration
 #include "snapshotswidget.h"  // Claude Generated 2026 - Snapshot history foundation
+#ifdef QURCUMA_HAS_XR
+#include "vrtranslation.h"  // Claude Generated 2026 - languages of the headset panels
+#endif
 // Claude Generated 2026 - WP T4: lesson widgets/model/dialog moved into LessonController.
 // Claude Generated 2026 - Phase 6: SimulationDialog removed; the dock widget is the sole sim UI.
 #include <algorithm>  // Claude Generated - for std::min/std::max
@@ -1291,6 +1294,26 @@ void MainWindow::createMenus()
     m_moleculeView->setVrWalkSpeedLevel(m_settings.vrWalkSpeedLevel());
     m_moleculeView->setVrTextSizeLevel(m_settings.vrTextSizeLevel());
 
+    // Claude Generated 2026 - Language of the headset panels, one entry per translation found
+    // (built in or in translations/ beside the executable). Not chosen yet: the system language.
+    const QStringList vrLanguages = VrTranslation::availableLanguages();
+    QStringList vrLanguageNames;
+    for (const QString& code : vrLanguages)
+        vrLanguageNames.append(VrTranslation::nativeName(code));
+    QString vrLanguage = m_settings.vrLanguage();
+    if (!vrLanguages.contains(vrLanguage))
+        vrLanguage = VrTranslation::defaultLanguage();
+    const QList<QAction*> languageActions = addLevelMenu(tr("VR &Language"), vrLanguageNames,
+        vrLanguages.indexOf(vrLanguage),
+        [this, vrLanguages](int index) { m_moleculeView->setVrLanguage(vrLanguages.value(index)); });
+    m_moleculeView->setVrLanguage(vrLanguage);   // before the connect: an unchosen language stays unsaved
+    connect(m_moleculeView, &MoleculeViewer::vrLanguageChanged, this,
+        [this, languageActions, vrLanguages](const QString& code) {
+            if (QAction* action = languageActions.value(vrLanguages.indexOf(code)))
+                action->setChecked(true);
+            m_settings.setVrLanguage(code);
+        });
+
     // Claude Generated 2026 - Guided tour of the headset controls, started for the headset user.
     QAction* vrTutorialAction = viewMenu->addAction(tr("Start VR &Tutorial"));
     vrTutorialAction->setToolTip(tr("Shows a step-by-step introduction to the controls in the headset"));
@@ -1846,7 +1869,7 @@ void MainWindow::createMenus()
         connect(m_simulationControlWidget, &SimulationControlWidget::runEnded, this,
             [this](const QString& reason, bool aborted) {
                 m_moleculeView->setVrSimulationStatus(false,
-                    aborted ? tr("Aborted: %1").arg(reason) : tr("Finished: %1").arg(reason));
+                    aborted ? tr("Aborted: %1").arg(reason) : tr("Finished: %1").arg(reason), aborted);
             });
     }
     connect(m_moleculeView, &MoleculeViewer::vrActiveChanged, this, [this](bool on) {

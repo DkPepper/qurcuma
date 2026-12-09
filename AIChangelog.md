@@ -2,6 +2,12 @@
 
 Newest first; one line per fact. Entries from August 2026 and earlier: [docs/changelog/AIChangelog_2026-08-and-earlier.md](docs/changelog/AIChangelog_2026-08-and-earlier.md).
 
+## Dezember 2026 - VR-Sprachen
+
+- **VR-Panels übersetzbar**: alle Texte als `qsTrId` mit englischem Standardtext, Qt-Übersetzungsdateien `translations/qurcuma_vr_en.ts` / `_de.ts` (135 Texte, Deutsch vollständig, in der Du-Form), eingebaut unter `:/i18n`; eine `.qm` in `translations/` neben dem Programm hat Vorrang. Sprache über Ansicht ▸ VR Language und die Zeile Sprache im View-Panel, gespeichert in `Settings`.
+- **Abbruch-Erkennung im Simulation-Panel**: Flag `simulationAborted` statt Prüfung auf den englischen Anfang "Aborted" der (übersetzten) Endzeile.
+- Geprüft: Build, qmllint, Panels headless mit deutscher und englischer `.qm`. Nicht geprüft: Headset, Umschalten in laufender Sitzung, Platz der deutschen Texte in den Panels.
+
 ## November 2026 - VR-Bedienbarkeit nach dem UX-Test
 
 - **VR-Fortbewegung**: Tempo-Stufen Langsam/Normal/Schnell (15/35/90 cm/s, vorher 150), Stick-Kennlinie quadratisch, sanftes Anfahren/Bremsen, Komfort-Vignette beim Gehen (`VrVignette.qml`); Plan und Befunde in [docs/WP-vr-usability.md](docs/WP-vr-usability.md).

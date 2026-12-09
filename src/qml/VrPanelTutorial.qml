@@ -23,47 +23,96 @@ VrPanel {
     signal closeRequested()
     signal helpRequested()
 
+    // Texts name other labels (Next, View ▸ Speed, Help) through %1 / %2, so a translation stays in
+    // step with the buttons and menus it points at.
     readonly property var controllerSteps: [
-        { title: "Welcome", action: "",
-          text: "This short tour shows the basic controls. Both controllers work the same – use either hand.\n\n"
-              + "Try it right away: point the ray at \"Next\" below and pull the trigger (index finger)." },
-        { title: "Turn the molecule", action: "rotate",
-          text: "Hold the grip button (middle finger) and turn your hand. The molecule turns along." },
-        { title: "Move the molecule", action: "carry",
-          text: "Point at the molecule, hold the trigger and move the controller. Let go to drop it." },
-        { title: "Zoom", action: "zoom",
-          text: "Push the right stick forward to make the molecule larger, pull it back to make it smaller.\n\n"
-              + "Or hold both grips and pull your hands apart or together." },
-        { title: "Select an atom", action: "select",
-          text: "Point at an atom – a bright shell shows it – and press A or X. Selected atoms pulse." },
-        { title: "Walk", action: "walk",
-          text: "Tilt the left stick to move where you look. A slight tilt is slow.\n\n"
-              + "Too fast or too slow? View ▸ Speed changes it." },
-        { title: "Turn yourself", action: "turn",
-          text: "Push the right stick left or right to turn by 45°." },
-        { title: "Panels", action: "panelsShown",
-          text: "Press B or Y to hide the panels, then once more to bring them back." },
-        { title: "Move a panel", action: "panelMove",
-          text: "Point at the bar below a panel, hold the trigger and point elsewhere. The panel follows." },
-        { title: "Done!", action: "",
-          text: "Lost the molecule? View ▸ Recenter puts everything in front of you again.\n\n"
-              + "\"Help\" in the menu bar lists all controls." }
+        { action: "",
+          //% "Welcome"
+          title: qsTrId("vr.tutorial.controllers.welcome.title"),
+          //: %1 is the label of the Next button
+          //% "This short tour shows the basic controls. Both controllers work the same – use either hand.\n\nTry it right away: point the ray at \"%1\" below and pull the trigger (index finger)."
+          text: qsTrId("vr.tutorial.controllers.welcome.text").arg(panel.nextLabel) },
+        { action: "rotate",
+          //% "Turn the molecule"
+          title: qsTrId("vr.tutorial.controllers.rotate.title"),
+          //% "Hold the grip button (middle finger) and turn your hand. The molecule turns along."
+          text: qsTrId("vr.tutorial.controllers.rotate.text") },
+        { action: "carry",
+          //% "Move the molecule"
+          title: qsTrId("vr.tutorial.controllers.carry.title"),
+          //% "Point at the molecule, hold the trigger and move the controller. Let go to drop it."
+          text: qsTrId("vr.tutorial.controllers.carry.text") },
+        { action: "zoom",
+          //% "Zoom"
+          title: qsTrId("vr.tutorial.controllers.zoom.title"),
+          //% "Push the right stick forward to make the molecule larger, pull it back to make it smaller.\n\nOr hold both grips and pull your hands apart or together."
+          text: qsTrId("vr.tutorial.controllers.zoom.text") },
+        { action: "select",
+          //% "Select an atom"
+          title: qsTrId("vr.tutorial.controllers.select.title"),
+          //% "Point at an atom – a bright shell shows it – and press A or X. Selected atoms pulse."
+          text: qsTrId("vr.tutorial.controllers.select.text") },
+        { action: "walk",
+          //% "Walk"
+          title: qsTrId("vr.tutorial.controllers.walk.title"),
+          //: %1 is the menu path View ▸ Speed
+          //% "Tilt the left stick to move where you look. A slight tilt is slow.\n\nToo fast or too slow? %1 changes it."
+          text: qsTrId("vr.tutorial.controllers.walk.text").arg(qsTrId("vr.menu.view") + " ▸ " + qsTrId("vr.view.speed")) },
+        { action: "turn",
+          //% "Turn yourself"
+          title: qsTrId("vr.tutorial.controllers.turn.title"),
+          //% "Push the right stick left or right to turn by 45°."
+          text: qsTrId("vr.tutorial.controllers.turn.text") },
+        { action: "panelsShown",
+          //% "Panels"
+          title: qsTrId("vr.tutorial.controllers.panels.title"),
+          //% "Press B or Y to hide the panels, then once more to bring them back."
+          text: qsTrId("vr.tutorial.controllers.panels.text") },
+        { action: "panelMove",
+          //% "Move a panel"
+          title: qsTrId("vr.tutorial.controllers.panelMove.title"),
+          //% "Point at the bar below a panel, hold the trigger and point elsewhere. The panel follows."
+          text: qsTrId("vr.tutorial.controllers.panelMove.text") },
+        { action: "",
+          //% "Done!"
+          title: qsTrId("vr.tutorial.controllers.done.title"),
+          //: %1 is the menu path View ▸ Recenter, %2 the Help button
+          //% "Lost the molecule? %1 puts everything in front of you again.\n\n\"%2\" in the menu bar lists all controls."
+          text: qsTrId("vr.tutorial.controllers.done.text").arg(qsTrId("vr.menu.view") + " ▸ " + qsTrId("vr.view.recenter")).arg(qsTrId("vr.menu.help")) }
     ]
     readonly property var handSteps: [
-        { title: "Welcome", action: "",
-          text: "This short tour shows the hand controls. Both hands work the same.\n\n"
-              + "Try it right away: touch \"Next\" below and pinch (thumb and index finger together)." },
-        { title: "Hold the molecule", action: "carry",
-          text: "Reach for the molecule, pinch on or near it and hold. It moves and turns with your hand." },
-        { title: "Resize", action: "zoom",
-          text: "Pinch the molecule with both hands, then pull them apart or together." },
-        { title: "Select an atom", action: "select",
-          text: "Touch an atom – a bright shell shows it – and pinch quickly. Selected atoms pulse." },
-        { title: "Move a panel", action: "panelMove",
-          text: "Pinch the bar below a panel and move your hand. The panel follows." },
-        { title: "Done!", action: "",
-          text: "Lost the molecule? View ▸ Recenter puts everything in front of you again.\n\n"
-              + "\"Help\" in the menu bar lists all controls. B or Y on a controller switches back to controllers." }
+        { action: "",
+          //% "Welcome"
+          title: qsTrId("vr.tutorial.hands.welcome.title"),
+          //: %1 is the label of the Next button
+          //% "This short tour shows the hand controls. Both hands work the same.\n\nTry it right away: touch \"%1\" below and pinch (thumb and index finger together)."
+          text: qsTrId("vr.tutorial.hands.welcome.text").arg(panel.nextLabel) },
+        { action: "carry",
+          //% "Hold the molecule"
+          title: qsTrId("vr.tutorial.hands.carry.title"),
+          //% "Reach for the molecule, pinch on or near it and hold. It moves and turns with your hand."
+          text: qsTrId("vr.tutorial.hands.carry.text") },
+        { action: "zoom",
+          //% "Resize"
+          title: qsTrId("vr.tutorial.hands.zoom.title"),
+          //% "Pinch the molecule with both hands, then pull them apart or together."
+          text: qsTrId("vr.tutorial.hands.zoom.text") },
+        { action: "select",
+          //% "Select an atom"
+          title: qsTrId("vr.tutorial.hands.select.title"),
+          //% "Touch an atom – a bright shell shows it – and pinch quickly. Selected atoms pulse."
+          text: qsTrId("vr.tutorial.hands.select.text") },
+        { action: "panelMove",
+          //% "Move a panel"
+          title: qsTrId("vr.tutorial.hands.panelMove.title"),
+          //% "Pinch the bar below a panel and move your hand. The panel follows."
+          text: qsTrId("vr.tutorial.hands.panelMove.text") },
+        { action: "",
+          //% "Done!"
+          title: qsTrId("vr.tutorial.hands.done.title"),
+          //: %1 is the menu path View ▸ Recenter, %2 the Help button
+          //% "Lost the molecule? %1 puts everything in front of you again.\n\n\"%2\" in the menu bar lists all controls. B or Y on a controller switches back to controllers."
+          text: qsTrId("vr.tutorial.hands.done.text").arg(qsTrId("vr.menu.view") + " ▸ " + qsTrId("vr.view.recenter")).arg(qsTrId("vr.menu.help")) }
     ]
     readonly property var steps: handInput ? handSteps : controllerSteps
 
@@ -72,6 +121,10 @@ VrPanel {
     property bool stepDone: false
     readonly property var current: steps[Math.min(step, steps.length - 1)]
     readonly property bool lastStep: step >= steps.length - 1
+    //% "Next"
+    readonly property string nextLabel: qsTrId("vr.tutorial.next")
+    //% "Skip"
+    readonly property string skipLabel: qsTrId("vr.tutorial.skip")
     readonly property bool cannotDoNow: current.action === "carry" && simulationActive
 
     /// Start the tour from the first step.
@@ -110,7 +163,8 @@ VrPanel {
         onTriggered: panel.next()
     }
 
-    title: "Tutorial"
+    //% "Tutorial"
+    title: qsTrId("vr.menu.tutorial")
     width: 460
 
     headerItems: [
@@ -123,7 +177,8 @@ VrPanel {
         },
         VrButton {
             height: 40
-            text: "Close"
+            //% "Close"
+            text: qsTrId("vr.common.close")
             onClicked: panel.closeRequested()
         }
     ]
@@ -174,9 +229,15 @@ VrPanel {
             anchors.centerIn: parent
             width: parent.width - 2 * Style.spacing
             horizontalAlignment: Text.AlignHCenter
-            text: panel.stepDone ? "✓  Well done!"
-                : panel.cannotDoNow ? "Not while a simulation runs – Skip"
-                : "Your turn – try it now"
+            text: panel.stepDone
+                //% "Well done!"
+                ? "✓  " + qsTrId("vr.tutorial.wellDone")
+                : panel.cannotDoNow
+                //: %1 is the label of the Skip button
+                //% "Not while a simulation runs – %1"
+                ? qsTrId("vr.tutorial.notDuringSimulation").arg(panel.skipLabel)
+                //% "Your turn – try it now"
+                : qsTrId("vr.tutorial.yourTurn")
             color: panel.stepDone ? "#ffffff" : panel.cannotDoNow ? Style.paused : Style.textDim
             font.pixelSize: Style.fontBody
             font.weight: panel.stepDone ? Font.DemiBold : Font.Normal
@@ -190,18 +251,23 @@ VrPanel {
         readonly property real buttonWidth: (parent.width - 2 * spacing) / 3
         VrButton {
             width: navRow.buttonWidth
-            text: "◀  Back"
+            //% "Back"
+            text: "◀  " + qsTrId("vr.tutorial.back")
             enabled: panel.step > 0
             onClicked: panel.back()
         }
         VrButton {
             width: navRow.buttonWidth
-            text: "Help"
+            //% "Help"
+            text: qsTrId("vr.menu.help")
             onClicked: panel.helpRequested()
         }
         VrButton {
             width: navRow.buttonWidth
-            text: panel.lastStep ? "Finish" : panel.current.action === "" || panel.stepDone ? "Next  ▶" : "Skip  ▶"
+            text: panel.lastStep
+                  //% "Finish"
+                  ? qsTrId("vr.tutorial.finish")
+                  : (panel.current.action === "" || panel.stepDone ? panel.nextLabel : panel.skipLabel) + "  ▶"
             tone: panel.current.action === "" || panel.stepDone ? "primary" : "normal"
             onClicked: panel.next()
         }
