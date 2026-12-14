@@ -98,11 +98,10 @@ Node {
         readonly property bool holding: action === "hold"
         property Item pressedButton: null
         /// last panel touch (VrPanelHost.touchHit), the panel whose handle the pinch point touches,
-        /// and the panel a "slide" or "move" works on, with the pinch's offset to the panel centre
+        /// and the panel a "slide" or "move" works on (a move keeps its grab in VrPanelHost.beginMove)
         property var panelHitResult: null
         property var hoverHandleHost: null
         property var actionHost: null
-        property vector3d moveOffset
         property int hoverAtom: -1
         /// no simulation: the pinch point is near enough to the molecule to hold it (Claude Generated 2026)
         property bool hoverMolecule: false
@@ -224,10 +223,10 @@ Node {
             if (onPanel) {
                 var hit = panelHitResult
                 if (hit.handle) {
-                    // hold the panel by its handle: keep the pinch's offset to the panel centre
+                    // hold the panel by its handle at the pinch point (free layout: also its tilt)
                     action = "move"
                     actionHost = hit.host
-                    moveOffset = actionHost.centreScenePosition().minus(pinchPoint)
+                    actionHost.beginMove(pinchPoint, palmRotation, root.vrScene.eyePosition)
                     actionHost.handleHeld = true
                     return
                 }
@@ -263,7 +262,7 @@ Node {
         // anchor' = pinch + d (anchor - lastPinch), rotation' = d rotation, d = palm * lastPalm^-1.
         // With both hands holding, spread() moves it instead; a simulation started meanwhile stops it.
         // Slide: the pinch point, projected onto the panel, drives the drag target (also off the
-        // track, like a mouse drag). Move: the panel centre follows the pinch point.
+        // track, like a mouse drag). Move: the panel follows the pinch point (free layout: and the palm's turn).
         function drag() {
             if (action === "slide" && pressedButton) {
                 var p = actionHost.panelPointAt(pinchPoint)
@@ -272,7 +271,7 @@ Node {
                 return
             }
             if (action === "move") {
-                actionHost.moveCentreTo(pinchPoint.plus(moveOffset))
+                actionHost.moveWith(pinchPoint, palmRotation, root.vrScene.eyePosition)
                 return
             }
             if (action !== "hold" || root.twoHanded || root.session.simulationActive)
@@ -298,6 +297,7 @@ Node {
             }
             if (action === "move" && actionHost) {
                 actionHost.handleHeld = false
+                actionHost.endMove(false)
                 if (!cancelled)
                     root.vrScene.reportAction("panelMove")
             }

@@ -57,7 +57,7 @@ VrPanel {
                 //% "Pinch handle"
                 qsTrId("vr.help.hands.key.pinchHandle"),
             text:
-                //% "the bar below a panel: move the panel"
+                //% "the bar below a panel: move the panel (layout Free: also tilt it)"
                 qsTrId("vr.help.hands.pinchHandle") },
         {
             keys:
@@ -120,8 +120,15 @@ VrPanel {
                 //% "Trigger on handle"
                 qsTrId("vr.help.controllers.key.triggerHandle"),
             text:
-                //% "the bar below a panel: move it"
+                //% "the bar below a panel: move it (layout Free: also tilt it)"
                 qsTrId("vr.help.controllers.movePanel") },
+        {
+            keys:
+                //% "Hold handle + sticks"
+                qsTrId("vr.help.controllers.key.holdHandleSticks"),
+            text:
+                //% "turn, tilt and push the panel while you hold it (Flat: move it)"
+                qsTrId("vr.help.controllers.adjustPanel") },
         {
             keys:
                 "B / Y",

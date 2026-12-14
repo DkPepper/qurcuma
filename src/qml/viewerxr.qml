@@ -10,6 +10,8 @@
 // Both hands work the same (Hand below), so left- and right-handed users need nothing to learn:
 //   trigger on a panel              = click the button under the ray (each hand clicks on its own),
 //                                     or drag the thermostat track; on a handle: move that panel
+//                                     (layout "Free": move and tilt it with the controller); while
+//                                     held, the sticks turn, tilt and push it (Claude Generated 2026)
 //   trigger on an atom (simulation) = grab it with a spring force; both hands may pull at once,
 //                                     different atoms or the same one (Claude Generated 2026)
 //   trigger on the molecule, no simulation = carry it: it follows the ray point, keeping its offset
@@ -19,7 +21,9 @@
 //   trigger elsewhere               = rotate the molecule with the hand
 //   A / X                           = select the atom under the ray
 //   B / Y                           = hide / show the panels
-// The thumbsticks are the one exception (Claude Generated 2026), they move the user, not the scene:
+// The thumbsticks are the one exception (Claude Generated 2026), they move the user, not the scene,
+// unless a controller holds a panel by its handle (VrScene.activePanel): then both work on that panel
+// only, until the trigger lets go (tester feedback 2026-12), see VrPanelHost.adjust:
 //   left stick                      = walk (horizontal, relative to where the head looks), at the
 //                                     speed level vr.walkSpeedLevel, easing in and out, with a
 //                                     comfort vignette while moving (UX test 2026-10)
@@ -88,6 +92,32 @@ XrView {
             vrScene: scene
         }
 
+        // Controller models at the grip pose (Claude Generated 2026, tester feedback 2026-11: users new
+        // to PICO could not find A / B / X / Y), with labels while help or tutorial is open. Shown
+        // with controller input only; the ray and the marker stay on the aim pose (Hand).
+        XrController {
+            controller: XrController.ControllerRight
+            poseSpace: XrController.GripPose
+            visible: !vr.handInput
+            VrControllerModel {
+                isRight: true
+                labelsVisible: scene.helpVisible || scene.tutorialVisible
+                activeParts: scene.tutorialParts(true)
+                eyePosition: headCamera.scenePosition
+            }
+        }
+        XrController {
+            controller: XrController.ControllerLeft
+            poseSpace: XrController.GripPose
+            visible: !vr.handInput
+            VrControllerModel {
+                isRight: false
+                labelsVisible: scene.helpVisible || scene.tutorialVisible
+                activeParts: scene.tutorialParts(false)
+                eyePosition: headCamera.scenePosition
+            }
+        }
+
         // Tracked hands; joint data arrive in XrOrigin space, so they live in it (Claude Generated 2026)
         VrHandInput {
             vrScene: scene
@@ -108,6 +138,17 @@ XrView {
 
     /// Stick deflection below this is ignored (resting sticks never read exactly 0).
     readonly property real stickDeadzone: 0.15
+    /// A held panel takes both sticks: no walking, turning or zooming meanwhile (Claude Generated 2026)
+    readonly property bool panelAdjusting: !vr.handInput && scene.activePanel !== null
+    /// After letting go of a panel the sticks stay off until both are back in the centre, so a stick
+    /// still pushed at release does not walk, snap-turn or zoom at once.
+    property bool sticksHeldBack: false
+    readonly property bool sticksCentred: Math.max(Math.abs(walkX.value), Math.abs(walkY.value),
+                                                   Math.abs(turnX.value), Math.abs(zoomY.value)) <= stickDeadzone
+    onPanelAdjustingChanged: if (!panelAdjusting && !sticksCentred) sticksHeldBack = true
+    onSticksCentredChanged: if (sticksCentred) sticksHeldBack = false
+    /// The sticks move the user and zoom the molecule
+    readonly property bool sticksFree: !panelAdjusting && !sticksHeldBack
     /// True while a snap turn rotates the origin: the hands must not read it as a rotate gesture.
     property bool turning: false
     /// Walking velocity (cm/s, scene axes), eased towards the stick's target (Claude Generated 2026)
@@ -125,7 +166,7 @@ XrView {
     }
 
     FrameAnimation {
-        running: !vr.handInput && (Math.hypot(walkX.value, walkY.value) > xrView.stickDeadzone
+        running: !vr.handInput && ((xrView.sticksFree && Math.hypot(walkX.value, walkY.value) > xrView.stickDeadzone)
                                    || xrView.walkVelocity.length() > 0)
         onTriggered: xrView.walk(Math.min(frameTime, 0.1))
         onRunningChanged: if (!running) xrView.walkVelocity = Qt.vector3d(0, 0, 0)
@@ -136,8 +177,8 @@ XrView {
     /// approaches it exponentially (Style.walkEaseSeconds), so starts and stops are gentle, not a jerk.
     function walk(dt) {
         var target = Qt.vector3d(0, 0, 0)
-        var x = vr.handInput ? 0 : walkX.value
-        var y = vr.handInput ? 0 : walkY.value
+        var x = vr.handInput || !sticksFree ? 0 : walkX.value
+        var y = vr.handInput || !sticksFree ? 0 : walkY.value
         var tilt = Math.hypot(x, y)
         var look = headCamera.sceneRotation.times(Qt.vector3d(0, 0, -1))
         var forward = Qt.vector3d(look.x, 0, look.z)
@@ -162,18 +203,31 @@ XrView {
 
     // One turn per push: the stick has to come back towards the centre before the next one. Only a
     // mainly sideways push turns, a mainly forward/back one zooms.
-    readonly property int turnDirection: vr.handInput || Math.abs(turnX.value) < Math.abs(zoomY.value) ? 0
+    readonly property int turnDirection: vr.handInput || !sticksFree || Math.abs(turnX.value) < Math.abs(zoomY.value) ? 0
                                          : turnX.value > 0.6 ? 1 : turnX.value < -0.6 ? -1 : 0
     onTurnDirectionChanged: if (turnDirection !== 0) snapTurn(-turnDirection * Style.snapTurnDegrees)
 
     // Zoom (Claude Generated 2026): right stick forward = larger, back = smaller, about the molecule's
     // centre, continuous; at full tilt the size changes by e^Style.zoomRate per second.
     FrameAnimation {
-        running: !vr.handInput && Math.abs(zoomY.value) > xrView.stickDeadzone
+        running: !vr.handInput && xrView.sticksFree && Math.abs(zoomY.value) > xrView.stickDeadzone
                  && Math.abs(zoomY.value) > Math.abs(turnX.value)
         onTriggered: {
             var amount = xrView.stickAmount(Math.abs(zoomY.value)) * (zoomY.value > 0 ? 1 : -1)
             scene.zoomMolecule(Math.exp(Style.zoomRate * amount * Math.min(frameTime, 0.1)))
+        }
+    }
+
+    // The held panel (Claude Generated 2026): right stick turns and tilts it (or slides it in the flat
+    // layout's plane), left stick rolls it and pushes it away or pulls it closer, at the walking curve.
+    FrameAnimation {
+        running: xrView.panelAdjusting
+                 && Math.max(Math.abs(walkX.value), Math.abs(walkY.value), Math.abs(turnX.value), Math.abs(zoomY.value)) > xrView.stickDeadzone
+        onTriggered: {
+            function shaped(v) { return xrView.stickAmount(Math.abs(v)) * (v < 0 ? -1 : 1) }
+            scene.activePanel.adjust(Math.min(frameTime, 0.1), shaped(turnX.value), shaped(zoomY.value),
+                                     shaped(walkX.value), shaped(walkY.value), headCamera.scenePosition)
+            scene.reportAction("panelAdjust")
         }
     }
 
@@ -220,6 +274,7 @@ XrView {
         instancing: xrInstancing
         surroundingsSource: vr.surroundings
         surroundingsScale: vr.surroundingsScale
+        eyePosition: headCamera.scenePosition   // panels moved by their handle face the head where it is now
         onRecenterRequested: xrView.recenter()
     }
 
@@ -283,11 +338,14 @@ XrView {
         /// panel host of the pressed drag target: its plane turns the ray into track coordinates
         property var pressedHost: null
         /// panel whose handle is under the ray, and the one the trigger holds by its handle; while
-        /// held, the panel centre follows the ray point at the grab distance plus the grab offset
+        /// held, it follows the ray point at the grab distance (VrPanelHost.moveWith)
         property var hoverHandleHost: null
         property var movingHost: null
         property real moveDistance: 0
-        property vector3d moveOffset
+        /// where the handle was taken and how far the ray point went since: a press that hardly moved
+        /// (Style.handleClickDistance) and was not adjusted with the sticks is undone
+        property vector3d moveStart
+        property real moveShift: 0
         /// last panel hit (VrPanelHost.rayHit), for the press
         property var panelHitResult: null
         /// atom under the ray (-1 = none), highlighted by VrScene under this key (Claude Generated 2026)
@@ -395,7 +453,9 @@ XrView {
             setHoverHandle(hit && hit.handle ? hit.host : null)
             if (movingHost) {
                 var target = thisHand.scenePosition.plus(aimDirection().times(moveDistance))
-                movingHost.moveCentreTo(target.plus(moveOffset))
+                moveShift = Math.max(moveShift, target.minus(moveStart).length())
+                movingHost.moveWith(target, thisHand.sceneRotation, thisHand.vrScene.eyePosition,
+                                    thisHand.scenePosition, aimDirection())
             } else if (pressedButton && pressedHost) {
                 var p = pressedHost.panelPointOnRay(thisHand.scenePosition, aimDirection())
                 if (p) {
@@ -459,11 +519,13 @@ XrView {
                     pressing = true
                     var hit = panelHitResult
                     if (hit && hit.handle) {
-                        // hold the panel by its handle: keep the ray point's offset to its centre
+                        // hold the panel by its handle at the ray point (free layout: also its tilt)
                         movingHost = hit.host
                         moveDistance = hit.distance
-                        var grabPoint = thisHand.scenePosition.plus(aimDirection().times(hit.distance))
-                        moveOffset = movingHost.centreScenePosition().minus(grabPoint)
+                        moveStart = thisHand.scenePosition.plus(aimDirection().times(hit.distance))
+                        moveShift = 0
+                        movingHost.beginMove(moveStart, thisHand.sceneRotation, thisHand.vrScene.eyePosition)
+                        thisHand.vrScene.heldPanel = movingHost   // the sticks now work on it
                         movingHost.handleHeld = true
                         return
                     }
@@ -502,8 +564,13 @@ XrView {
                 movingMolecule = false
                 if (movingHost) {
                     movingHost.handleHeld = false
+                    var wasClick = moveShift < Style.handleClickDistance
+                    if (!wasClick)
+                        thisHand.vrScene.reportAction("panelMove")
+                    movingHost.endMove(wasClick)   // a press that hardly moved and was not adjusted: undone
+                    if (thisHand.vrScene.heldPanel === movingHost)
+                        thisHand.vrScene.heldPanel = null   // the sticks walk, turn and zoom again
                     movingHost = null
-                    thisHand.vrScene.reportAction("panelMove")
                 }
                 if (button) {
                     button.rayDown = false

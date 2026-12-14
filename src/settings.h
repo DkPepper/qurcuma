@@ -79,6 +79,12 @@ public:
     // Claude Generated 2026 - VR panel language code ("en", "de"); empty = not chosen yet (system language)
     QString vrLanguage() const;
     void setVrLanguage(const QString& code);
+    // Claude Generated 2026 - VR panel layout ("close", "wide", "flat", "free"; default "wide") and the
+    // saved free layouts (JSON written by VrScene.saveLayout, empty = slot unused), slots 0..2
+    QString vrPanelLayout() const;
+    void setVrPanelLayout(const QString& name);
+    QString vrSavedLayout(int slot) const;
+    void setVrSavedLayout(int slot, const QString& json);
 
     // Claude Generated 2026 - "Use Invocation Directory" preference.
     // When enabled, the directory from which qurcuma was launched

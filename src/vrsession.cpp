@@ -18,6 +18,7 @@
 #include "vrsession.h"
 
 #include "scenecontroller.h"
+#include "settings.h"
 #include "vrtranslation.h"
 #include "xrscenebridge.h"
 
@@ -30,6 +31,52 @@ VrSession::VrSession(SceneController* scene, QObject* parent)
     : QObject(parent)
     , m_scene(scene)
 {
+    m_panelLayout = QStringLiteral("wide");
+    setPanelLayout(Settings().vrPanelLayout());
+}
+
+// Claude Generated 2026 - Panel layout of the headset and the saved free layouts. Only the headset
+// uses them, so they go to Settings from here, not through the desktop viewer like the comfort levels.
+namespace {
+bool isPanelLayout(const QString& name)
+{
+    static const QStringList names = { QStringLiteral("close"), QStringLiteral("wide"),
+                                       QStringLiteral("flat"), QStringLiteral("free") };
+    return names.contains(name);
+}
+} // namespace
+
+void VrSession::setPanelLayout(const QString& name)
+{
+    if (!isPanelLayout(name) || name == m_panelLayout)
+        return;
+    m_panelLayout = name;
+    Settings().setVrPanelLayout(name);
+    emit panelLayoutChanged();
+}
+
+QVariantList VrSession::savedLayouts() const
+{
+    Settings settings;
+    QVariantList filled;
+    for (int slot = 0; slot < kLayoutSlots; ++slot)
+        filled.append(!settings.vrSavedLayout(slot).isEmpty());
+    return filled;
+}
+
+void VrSession::saveLayout(int slot, const QString& json)
+{
+    if (slot < 0 || slot >= kLayoutSlots)
+        return;
+    Settings().setVrSavedLayout(slot, json);
+    emit savedLayoutsChanged();
+}
+
+QString VrSession::loadLayout(int slot) const
+{
+    if (slot < 0 || slot >= kLayoutSlots)
+        return {};
+    return Settings().vrSavedLayout(slot);
 }
 
 VrSession::~VrSession()
