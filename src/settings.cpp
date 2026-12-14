@@ -362,6 +362,29 @@ void Settings::setVrLanguage(const QString& code)
     m_settings.sync();
 }
 
+// Claude Generated 2026 - VR panel layout and saved free layouts
+QString Settings::vrPanelLayout() const
+{
+    return m_settings.value(QStringLiteral("vr/panelLayout"), QStringLiteral("wide")).toString();
+}
+
+void Settings::setVrPanelLayout(const QString& name)
+{
+    m_settings.setValue(QStringLiteral("vr/panelLayout"), name);
+    m_settings.sync();
+}
+
+QString Settings::vrSavedLayout(int slot) const
+{
+    return m_settings.value(QStringLiteral("vr/savedLayout%1").arg(slot)).toString();
+}
+
+void Settings::setVrSavedLayout(int slot, const QString& json)
+{
+    m_settings.setValue(QStringLiteral("vr/savedLayout%1").arg(slot), json);
+    m_settings.sync();
+}
+
 // Claude Generated 2026 - "Use Invocation Directory" preference
 bool Settings::useInvocationDirectoryEnabled() const
 {

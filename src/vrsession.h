@@ -97,6 +97,11 @@ class VrSession : public QObject {
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     /// Languages with a translation, [{code, name}] with the name in its own language.
     Q_PROPERTY(QVariantList languages READ languages CONSTANT)
+    /// Panel layout (Claude Generated 2026): "close", "wide", "flat" or "free" (VrScene.qml). Headset-only
+    /// state, so the session keeps it in Settings itself (vr/panelLayout), as it does the saved layouts.
+    Q_PROPERTY(QString panelLayout READ panelLayout WRITE setPanelLayout NOTIFY panelLayoutChanged)
+    /// Which of the kLayoutSlots slots hold a saved free layout (list of bool).
+    Q_PROPERTY(QVariantList savedLayouts READ savedLayouts NOTIFY savedLayoutsChanged)
 public:
     /// Grab sources of the two hands (controllers or tracked hands); 0 is the desktop mouse.
     static constexpr int RightGrabSource = 1;
@@ -160,6 +165,14 @@ public:
     QString language() const { return m_language; }
     void setLanguage(const QString& code);
     QVariantList languages() const;
+    static constexpr int kLayoutSlots = 3;   // VrStyle.js layoutSlots
+    QString panelLayout() const { return m_panelLayout; }
+    void setPanelLayout(const QString& name);   // unknown names are ignored
+    QVariantList savedLayouts() const;
+    /// Store a free layout (JSON from VrScene.saveLayout) in @p slot 0..kLayoutSlots-1. Claude Generated 2026.
+    Q_INVOKABLE void saveLayout(int slot, const QString& json);
+    /// The layout stored in @p slot, empty if none.
+    Q_INVOKABLE QString loadLayout(int slot) const;
     /// Open the guided tutorial in the headset (desktop View ▸ Start VR Tutorial). Claude Generated 2026.
     Q_INVOKABLE void startTutorial() { emit tutorialRequested(); }
 
@@ -203,6 +216,8 @@ signals:
     void walkSpeedLevelChanged();
     void textSizeLevelChanged();
     void languageChanged();
+    void panelLayoutChanged();
+    void savedLayoutsChanged();
     /// The headset scene opens its tutorial at the first step.
     void tutorialRequested();
     void structureChanged();
@@ -239,6 +254,7 @@ private:
     int m_walkSpeedLevel = 1;
     int m_textSizeLevel = 0;
     QString m_language = QStringLiteral("en");
+    QString m_panelLayout;   // read from Settings in the constructor
 
     void refreshEntries();
 };

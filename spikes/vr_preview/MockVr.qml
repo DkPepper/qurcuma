@@ -37,6 +37,21 @@ QtObject {
     property var languages: [ { code: "en", name: "English" }, { code: "de", name: "Deutsch" } ]
     property string language: "en"
     property int textSizeLevel: stateName === "large" ? 1 : stateName === "xlarge" ? 2 : 0
+    /// Panel layout (Claude Generated 2026): states "close", "flat", "free" start in that layout;
+    /// saved layouts live in memory only (VrSession keeps them in Settings).
+    property string panelLayout: ["close", "flat", "free"].indexOf(stateName) >= 0 ? stateName : "wide"
+    property var savedLayouts: [false, false, false]
+    property var layoutStore: ({})
+    function saveLayout(slot, json) {
+        layoutStore[slot] = json
+        var filled = savedLayouts.slice()
+        filled[slot] = true
+        savedLayouts = filled
+        console.log("preview: layout", slot + 1, "saved:", json)
+    }
+    function loadLayout(slot) {
+        return layoutStore[slot] || ""
+    }
 
     // ---- VrSession signals (callable from the panels, as on the C++ object) ---------------------
     signal command(string name)

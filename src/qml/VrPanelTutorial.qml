@@ -5,7 +5,7 @@
 // an introduction", 2 of 6 asked for a tutorial.
 //
 // A step with an action finishes when the user does it: VrScene.reportAction(name) calls actionDone()
-// (names: rotate, carry, zoom, select, walk, turn, panelsShown, panelMove; sent by viewerxr.qml and
+// (names: rotate, carry, zoom, select, walk, turn, panelsShown, panelMove, panelAdjust; sent by viewerxr.qml and
 // VrHandInput.qml). The step then shows a tick and the next one follows after
 // Style.tutorialAdvanceMilliseconds. "Skip" passes a step the user cannot or will not do; a step
 // without an action (welcome, end) goes on with "Next", which is itself the first exercise: point
@@ -73,6 +73,11 @@ VrPanel {
           title: qsTrId("vr.tutorial.controllers.panelMove.title"),
           //% "Point at the bar below a panel, hold the trigger and point elsewhere. The panel follows."
           text: qsTrId("vr.tutorial.controllers.panelMove.text") },
+        { action: "panelAdjust",
+          //% "Turn a panel"
+          title: qsTrId("vr.tutorial.controllers.panelAdjust.title"),
+          //% "Hold the trigger on the bar below a panel and push the thumbsticks: while you hold it, they turn and tilt the panel instead of moving you. Let go when done."
+          text: qsTrId("vr.tutorial.controllers.panelAdjust.hold") },
         { action: "",
           //% "Done!"
           title: qsTrId("vr.tutorial.controllers.done.title"),

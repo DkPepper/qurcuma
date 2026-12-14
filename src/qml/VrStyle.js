@@ -112,11 +112,7 @@ var textScales = [1.0, 1.2, 1.4]
 // ---- layout (Claude Generated 2026) ---------------------------------------------------------------
 // UX test 2026-10: "no overlap of molecule and control panels in the default layout". VrScene derives
 // the panel pitches from the molecule's bounding sphere at its default size and the panels' heights.
-var moleculePitch = 3        // degrees above eye height (the space below goes to the panels)
-var layoutGapDegrees = 2     // between the molecule's sphere, the menu bar and the console panels
-var consoleLowestPitch = -40 // the console panels never go lower; a big molecule may then reach them
-var consoleLowestPitchHands = -48   // hand input: 45 cm away, chest height, where relaxed arms reach
-var infoGapDegrees = 4       // between the molecule's sphere and help / tutorial / file browser
+// Molecule pitch and the gaps between panels are per layout preset (layoutDistances below).
 
 // ---- tutorial (Claude Generated 2026) -------------------------------------------------------------
 var tutorialDone = "#27ae60"
@@ -130,7 +126,53 @@ var handle = "#80a0a0a0"
 var handleHover = "#e0e0e0"
 var handleHeld = "#1565c0"
 var panelMinDistance = 25    // cm from the head a moved panel may come...
-var panelMaxDistance = 200   // ...or go
+var panelMaxDistance = 250   // ...or go
+var handleSelected = "#ffd54f"   // handle of the panel the thumbsticks work on (Claude Generated 2026)
+
+// ---- adjusting the chosen panel with the thumbsticks (Claude Generated 2026) ---------------------
+// A click on a panel's handle chooses it; while chosen, both sticks work on it and on nothing else.
+var panelTiltRate = 60       // degrees per second at full tilt (right stick: turn and tilt, left ◂ ▸: roll)
+var panelPushRate = 40       // cm per second at full tilt (left stick ▴ ▾: farther / nearer)
+var panelSlideRate = 25      // cm per second at full tilt ("flat": right stick slides it in the plane)
+var handleClickDistance = 1.5   // cm: a handle press that moves less is a click (choose), not a move
+
+// ---- panel layouts (Claude Generated 2026) --------------------------------------------------------
+// Tester feedback 2026-11: panels hard to align for tall or short users, "the pivot is on your back".
+// Presets are laid out around the head at the moment they are chosen; "free" keeps every panel where
+// the user put it, tilt included, and can be stored in layoutSlots slots (VrSession.saveLayout).
+// Per preset (tester feedback 2026-12: "wide" too close, panels clipping into each other): distances
+// (cm) of molecule, menu bar, console and side panels; moleculePitch (degrees above eye height);
+// sidePitch = where Simulation and View would like their centre (lower if something is above); gap =
+// least angle between neighbouring panels (degrees, by their corners as seen from the head); angular =
+// panel scale relative to the text size the UX test asked for (1.0: body text about 1.5 degrees, as at
+// panelReferenceDistance). Panels grow with their distance, so text keeps its angle: a farther layout
+// is a calmer one (less vergence strain), not a smaller one. "close" is within arm's reach (hands).
+var layoutDistances = {
+    close: { molecule: 65,  menu: 40, console: 45, info: 45, moleculePitch: 10, sidePitch: -15, gap: 3, angular: 1.0 },
+    wide:  { molecule: 110, menu: 72, console: 80, info: 78, moleculePitch: 3, sidePitch: -15, gap: 5, angular: 0.9 },
+    flat:  { molecule: 110, menu: 75, console: 75, info: 75, moleculePitch: 3, sidePitch: -15, gap: 3, angular: 0.9 }
+}
+var panelReferenceDistance = 58   // cm at which a panel has its designed size (Style pixels = mm)
+var flatGap = 2              // cm between neighbouring panels in the "flat" layout (one plane)
+var layoutSlots = 3
+
+// ---- controller models (Claude Generated 2026) ----------------------------------------------------
+// PICO 4 Ultra models from the WebXR Input Profiles (MIT, src/qml/controllers/pico-4u/LICENSE.md),
+// drawn at the grip pose. Button centres in grip space (cm), read from the glTF nodes *_value of
+// left.glb / right.glb; x is mirrored between the hands, the first value is the right controller's.
+var controllerButtons = {
+    primary:   { x: 0.31,  y: 2.40, z: -1.70 },   // A (right) / X (left)
+    secondary: { x: -0.69, y: 1.82, z: -2.71 },   // B (right) / Y (left)
+    stick:     { x: 0.99,  y: 1.33, z: -3.40 },
+    trigger:   { x: 0.49,  y: -1.30, z: -4.03 },
+    grip:      { x: -1.60, y: -0.10, z: 1.10 }    // grip button on the inner side of the handle
+}
+var controllerLabelSide = 7    // cm from the grip to the labels' column, away from the other hand
+var controllerLabelRow = 3.4   // cm between the labels
+var controllerLabel = "#e01e1e1e"
+var controllerLabelActive = "#f00d47a1"
+var controllerMarker = "#64b5f6"
+var controllerMarkerActive = "#ffd54f"
 
 // ---- number pad and edit fields (Claude Generated 2026) ------------------------------------------
 var field = "#121212"

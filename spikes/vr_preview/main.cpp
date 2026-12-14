@@ -25,10 +25,12 @@
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QMouseEvent>
+#include <QQmlEngine>
 #include <QQuickView>
 #include <QQuickWindow>
 #include <QSurfaceFormat>
 #include <QTimer>
+#include <QTranslator>
 
 #include <cstdio>
 
@@ -88,8 +90,19 @@ int main(int argc, char** argv)
     QCommandLineOption pitchOpt("pitch", "Head pitch in degrees (positive = look up).", "deg", "-12");
     QCommandLineOption clickOpt("click", "Left click at window position x,y before the shot (repeatable).", "x,y");
     QCommandLineOption qmlOpt("qml", "QML file to load instead of Preview.qml.", "file");
-    parser.addOptions({ stateOpt, shotOpt, sizeOpt, fovOpt, yawOpt, pitchOpt, clickOpt, qmlOpt });
+    QCommandLineOption translationOpt("translation", "Panel texts from these .qm files, first = fallback (repeatable; e.g. qurcuma_vr_en.qm, then qurcuma_vr_de.qm).", "file");
+    parser.addOptions({ stateOpt, shotOpt, sizeOpt, fovOpt, yawOpt, pitchOpt, clickOpt, qmlOpt, translationOpt });
     parser.process(app);
+
+    // Claude Generated 2026 - panel texts (qsTrId) as in the headset; without them the IDs show.
+    // Installed in order, so the last one is asked first and the first (English) fills its gaps.
+    for (const QString& file : parser.values(translationOpt)) {
+        auto* translator = new QTranslator(&app);
+        if (translator->load(file))
+            QCoreApplication::installTranslator(translator);
+        else
+            std::fprintf(stderr, "could not load translation %s\n", qPrintable(file));
+    }
 
     const QStringList size = parser.value(sizeOpt).split('x');
     const int width = size.value(0).toInt() > 0 ? size.value(0).toInt() : 1600;
@@ -105,6 +118,8 @@ int main(int argc, char** argv)
         { "fieldOfView", parser.value(fovOpt).toDouble() },
         { "lookYaw", parser.value(yawOpt).toDouble() },
         { "lookPitch", parser.value(pitchOpt).toDouble() } });
+    // Claude Generated 2026 - Qt.quit() ends the program (scripted checks loaded with --qml)
+    QObject::connect(view.engine(), &QQmlEngine::quit, &app, &QCoreApplication::quit, Qt::QueuedConnection);
     view.setSource(QUrl::fromLocalFile(qmlFile));
     if (view.status() != QQuickView::Ready) {
         for (const QQmlError& e : view.errors())

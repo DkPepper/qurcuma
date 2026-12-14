@@ -2,6 +2,20 @@
 
 Newest first; one line per fact. Entries from August 2026 and earlier: [docs/changelog/AIChangelog_2026-08-and-earlier.md](docs/changelog/AIChangelog_2026-08-and-earlier.md).
 
+## Dezember 2026 - VR-Panel-Layouts ohne Überdeckung, Panels mit den Sticks drehen
+
+- **VR-Layouts Nah/Weit ohne Überdeckung**: Simulation und View stehen jetzt neben Molekül und Menüleiste statt darunter; jedes Panel wird an den Ecken seiner Nachbarn (vom Kopf aus gesehen) ausgerichtet (`VrScene.sphere`, `besidePose`). Vorher hing Simulation unter der Menüleiste, eine Neigungsgrenze schob es zurück hinein, und der Seitenabstand rechnete mit der Panelmitte statt den ausgestellten unteren Ecken. Weit: 72-110 cm statt 50-90 cm, Panels wachsen mit dem Abstand (`VrScene.panelScale`).
+- **Panel mit den Sticks drehen**: solange ein Controller ein Panel am Griff hält (gelber Rahmen, Hinweis), drehen, neigen, kippen und schieben beide Sticks es (`VrPanelHost.adjust`) und bewegen weder Nutzer noch Molekül; nach dem Loslassen gehen, drehen und zoomen sie wieder, sobald sie einmal in der Mitte waren. Zuerst wählte ein Klick das Panel dauerhaft, die Sticks wirkten danach wie defekt. In Flach bleibt jedes Panel in der Ebene. Neuer Tutorial-Schritt und Hilfe-Zeile.
+- **Layoutwechsel ohne Ruckler**: Nah/Weit/Flach stand 1,1-1,5 s still; das Layout wurde pro Wechsel etwa 40-mal berechnet (jede Panelgröße löste es aus) und rechnete mit Qt-Vektoren. Jetzt einmal pro Ereignisschleife (`VrScene.relayout`, `Qt.callLater`) mit einfachen Zahlen: 10-30 ms in der Preview.
+- Geprüft: Build, Überdeckungsprüfung per Skript (Nah/Weit/Flach × drei Textgrößen × Leerlauf/Simulation × Hilfe/Tutorial/Dateien: keine Überdeckung, kein Panel im Molekül, gleiche Ergebnisse vor und nach der Beschleunigung), 20 Logikprüfungen (u. a. Sticks während des Haltens, Ebene in Flach, kurzer Druck verschiebt nicht). Nicht geprüft: Headset (Abstände, Stick-Tempo, Stick-Freigabe nach dem Loslassen, Zeit des Wechsels dort).
+
+## Dezember 2026 - VR-Controller-Modelle und Panel-Layouts
+
+- **VR-Controller sichtbar**: PICO-4-Ultra-Modelle (WebXR Input Profiles, MIT, `src/qml/controllers/pico-4u/`) an der Grip-Pose (`VrControllerModel.qml`); solange Hilfe oder Tutorial offen ist, beschriftet eine Spalte neben jedem Controller A/B/X/Y, Stick, Trigger und Grip, der aktuelle Tutorial-Schritt leuchtet (`VrScene.tutorialParts`).
+- **VR-Panel-Layouts**: View-Panel ▸ Layout Nah / Weit / Flach (alle Panels in einer Ebene) / Frei; Voreinstellungen werden um den Kopf von jetzt gelegt. In "Frei" bewegt und neigt der Griff ein Panel wie einen gehaltenen Gegenstand; drei Speicherplätze (`VrSession::saveLayout`, `Settings::vrSavedLayout`), Layout gemerkt in `Settings::vrPanelLayout`.
+- **VR-Panel-Drehpunkt**: ein verschobenes Panel dreht sich zum Kopf, wo er jetzt ist, nicht mehr zum Kopf beim letzten Recenter (lag nach dem Gehen "im Rücken"). `VrPanelHost` hält eine Pose (Position + Rotation) statt Gier/Neigung/Abstand.
+- Geprüft: Build, qmllint (keine neuen Warnungsarten), Layouts und Controller-Beschriftung in `spikes/vr_preview`, Layout-Logik per QML-Skript (Verschieben, Neigen, Speichern/Laden, Kind-Panels), Laden der `.glb` aus `qrc:`. Nicht geprüft: Headset (Lage der Modelle an der Grip-Pose, Größe der Beschriftung, Bedienung im Frei-Modus).
+
 ## Dezember 2026 - VR-Sprachen
 
 - **VR-Panels übersetzbar**: alle Texte als `qsTrId` mit englischem Standardtext, Qt-Übersetzungsdateien `translations/qurcuma_vr_en.ts` / `_de.ts` (135 Texte, Deutsch vollständig, in der Du-Form), eingebaut unter `:/i18n`; eine `.qm` in `translations/` neben dem Programm hat Vorrang. Sprache über Ansicht ▸ VR Language und die Zeile Sprache im View-Panel, gespeichert in `Settings`.

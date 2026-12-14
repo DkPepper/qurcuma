@@ -32,6 +32,10 @@
         <file>src/qml/VrTemperatureSlider.qml</file>
         <file>src/qml/VrNumberPad.qml</file>
         <file>src/qml/VrStyle.js</file>
+        <file>src/qml/VrControllerModel.qml</file>
+        <file>src/qml/controllers/pico-4u/left.glb</file>
+        <file>src/qml/controllers/pico-4u/right.glb</file>
+        <file>src/qml/controllers/pico-4u/LICENSE.md</file>
     </qresource>
 
     <!-- Claude Generated - Phase 3B & 4A: Shader resources for advanced rendering -->

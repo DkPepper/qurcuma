@@ -63,6 +63,23 @@ Item {
             simulationVisible: root.stateName !== "hidden"
             viewVisible: root.stateName !== "hidden"
             onRecenterRequested: headYaw = root.lookYaw
+            // state "held": the Structure panel held by a controller, sticks on it (Claude Generated 2026)
+            Component.onCompleted: if (root.stateName === "held") Qt.callLater(() => heldPanel = namedHosts.structure)
+        }
+
+        // Claude Generated 2026 - state "controllers": both controllers as if held in front of the
+        // chest (grip poses), labels on and A / X lit as in the tutorial's "select" step.
+        Repeater3D {
+            model: root.stateName === "controllers" ? [true, false] : []
+            delegate: VrControllerModel {
+                required property bool modelData
+                isRight: modelData
+                position: Qt.vector3d(isRight ? 16 : -16, -28, -32)
+                eulerRotation: Qt.vector3d(-35, isRight ? 8 : -8, 0)
+                labelsVisible: true
+                activeParts: ["primary"]
+                eyePosition: head.scenePosition
+            }
         }
 
         DragHandler {

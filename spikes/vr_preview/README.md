@@ -22,12 +22,17 @@ spikes/vr_preview/build/vr_preview --state running
 - `--state`: `idle`, `trajectory`, `running`, `paused`, `aborted`, `files` (file browser open),
   `help` (help panel open), `hidden` (panels hidden, only the menu bar),
   `overlays` (three picked carbons with measurement lines, as the desktop draws them),
-  `tutorial` (tutorial panel, step 1), `hands` (hand-input layout), `large` / `xlarge` (text size, help open)
+  `tutorial` (tutorial panel, step 1), `hands` (hand-input layout), `large` / `xlarge` (text size, help open),
+  `close` / `flat` / `free` (panel layout), `held` (Structure panel held by a controller, thumbstick hint shown),
+  `controllers` (both controller models with labels, A / X lit; try `--pitch -32`)
 - `--yaw` / `--pitch`: head direction in degrees (yaw > 0 = left, pitch > 0 = up; default 0 / -12).
   The Simulation panel sits at about yaw 45, the View panel at about yaw -35, both at pitch -28.
 - `--fov`, `--size WxH`: horizontal field of view, window size
 - `--click x,y` (repeatable, 400 ms apart, before `--shot`): left clicks at window positions
 - `--qml file`: load another QML file instead of `Preview.qml`
+- `--translation file.qm` (repeatable): panel texts instead of their IDs, the first file as fallback, e.g.
+  `--translation build/qurcuma_vr_en.qm --translation build/qurcuma_vr_de.qm` (the .qm files are built
+  with qurcuma, or `lrelease -idbased translations/qurcuma_vr_de.ts -qm <file>`)
 
 The warning "Could not find XrView for XrItem" is expected here: each panel's XrItem looks for an
 enclosing XrView, and outside the headset there is none. Qt sends log output to the journal when

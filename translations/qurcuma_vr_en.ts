@@ -17,11 +17,11 @@
     </message>
     <message id="vr.menu.view">
         <location line="+8"/>
-        <location filename="../src/qml/VrPanelHelp.qml" line="+138"/>
+        <location filename="../src/qml/VrPanelHelp.qml" line="+145"/>
         <location filename="../src/qml/VrPanelTutorial.qml" line="+60"/>
-        <location line="+21"/>
+        <location line="+26"/>
         <location line="+34"/>
-        <location filename="../src/qml/VrPanelView.qml" line="+34"/>
+        <location filename="../src/qml/VrPanelView.qml" line="+52"/>
         <source>View</source>
         <translation type="unfinished"></translation>
     </message>
@@ -92,7 +92,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.help.hands.key.pinch">
-        <location filename="../src/qml/VrPanelHelp.qml" line="-142"/>
+        <location filename="../src/qml/VrPanelHelp.qml" line="-149"/>
         <source>Pinch</source>
         <translation type="unfinished"></translation>
     </message>
@@ -148,7 +148,7 @@
     </message>
     <message id="vr.help.hands.pinchHandle">
         <location line="+3"/>
-        <source>the bar below a panel: move the panel</source>
+        <source>the bar below a panel: move the panel (layout Free: also tilt it)</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.help.hands.backToControllers">
@@ -228,7 +228,17 @@
     </message>
     <message id="vr.help.controllers.movePanel">
         <location line="+3"/>
-        <source>the bar below a panel: move it</source>
+        <source>the bar below a panel: move it (layout Free: also tilt it)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.help.controllers.key.holdHandleSticks">
+        <location line="+4"/>
+        <source>Hold handle + sticks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.help.controllers.adjustPanel">
+        <location line="+3"/>
+        <source>turn, tilt and push the panel while you hold it (Flat: move it)</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.help.controllers.hidePanels">
@@ -398,7 +408,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.tutorial.controllers.welcome.title">
-        <location filename="../src/qml/VrPanelTutorial.qml" line="-150"/>
+        <location filename="../src/qml/VrPanelTutorial.qml" line="-155"/>
         <source>Welcome</source>
         <translation type="unfinished"></translation>
     </message>
@@ -499,6 +509,16 @@ Too fast or too slow? %1 changes it.</source>
     <message id="vr.tutorial.controllers.panelMove.text">
         <location line="+2"/>
         <source>Point at the bar below a panel, hold the trigger and point elsewhere. The panel follows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.tutorial.controllers.panelAdjust.title">
+        <location line="+3"/>
+        <source>Turn a panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.tutorial.controllers.panelAdjust.hold">
+        <location line="+2"/>
+        <source>Hold the trigger on the bar below a panel and push the thumbsticks: while you hold it, they turn and tilt the panel instead of moving you. Let go when done.</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.tutorial.controllers.done.title">
@@ -674,8 +694,70 @@ Try it right away: touch &quot;%1&quot; below and pinch (thumb and index finger 
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
-    <message id="vr.view.controllers">
+    <message id="vr.view.layout">
+        <location line="+9"/>
+        <source>Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutClose">
+        <location line="+4"/>
+        <source>Close</source>
+        <extracomment>panel layout: within arm&apos;s reach</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutWide">
+        <location line="+3"/>
+        <source>Wide</source>
+        <extracomment>panel layout: spread around the user</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutFlat">
+        <location line="+3"/>
+        <source>Flat</source>
+        <extracomment>panel layout: all panels in one plane in front of the user</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutFree">
+        <location line="+3"/>
+        <source>Free</source>
+        <extracomment>panel layout: each panel where the user put it</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutSaved">
+        <location line="+17"/>
+        <source>Saved</source>
+        <extracomment>saved panel layouts</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutSavedTo">
+        <location line="+26"/>
+        <source>Layout %1 saved</source>
+        <extracomment>%1 is the number of the slot</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutLoadedFrom">
+        <location line="+5"/>
+        <source>Layout %1 loaded</source>
+        <extracomment>%1 is the number of the slot</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutSave">
         <location line="+14"/>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutChooseSlot">
+        <location line="+11"/>
+        <source>Press a number to save the layout there.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.layoutFreeHint">
+        <location line="+4"/>
+        <source>Hold a panel&apos;s handle to move and tilt it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.view.controllers">
+        <location line="+15"/>
         <source>Controllers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -685,7 +767,7 @@ Try it right away: touch &quot;%1&quot; below and pinch (thumb and index finger 
         <translation type="unfinished"></translation>
     </message>
     <message id="vr.keypad.maxTemperature">
-        <location filename="../src/qml/VrScene.qml" line="+482"/>
+        <location filename="../src/qml/VrScene.qml" line="+792"/>
         <source>Max temperature</source>
         <translation type="unfinished"></translation>
     </message>
@@ -723,6 +805,46 @@ Try it right away: touch &quot;%1&quot; below and pinch (thumb and index finger 
     <message id="vr.temperature.system">
         <location line="+22"/>
         <source>system</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.panels">
+        <location filename="../src/qml/VrControllerModel.qml" line="+56"/>
+        <source>Panels on / off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.select">
+        <location line="+3"/>
+        <source>Select atom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.turnZoom">
+        <location line="+4"/>
+        <source>Turn ◂ ▸  ·  zoom ▴ ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.walk">
+        <location line="+2"/>
+        <source>Walk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.trigger">
+        <location line="+3"/>
+        <source>Trigger: click, grab, carry</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.controller.grip">
+        <location line="+3"/>
+        <source>Grip: rotate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.panel.adjustPlane">
+        <location filename="../src/qml/VrPanelHost.qml" line="+181"/>
+        <source>Right stick: move it in the plane. Let go of the trigger when done.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="vr.panel.adjustTilt">
+        <location line="+2"/>
+        <source>Right stick: turn and tilt. Left stick: roll ◂ ▸, push away / pull closer ▴ ▾. Let go of the trigger when done.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
