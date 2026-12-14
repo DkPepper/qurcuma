@@ -7,7 +7,6 @@
 // flags and bounds and the mirrored instance tables (XrSceneBridge) for the geometry. Its rotation
 // is this scene's own (moleculeAnchor, turned by the right hand), never the desktop rootRotation.
 //
-<<<<<<< HEAD
 // Units are centimetres. Layout around the head (yaw > 0 = left, pitch > 0 = up). Nothing covers the
 // molecule at its default size (UX test 2026-10, Claude Generated 2026): the pitches below are derived
 // from its bounding sphere and the panels' sizes (layoutPitch functions), so they follow text size.
@@ -30,7 +29,6 @@
 // by its handle; "Recenter" puts them back.
 // Hand input (session.handInput, Claude Generated 2026) touches instead of pointing, so everything
 // moves within arm's reach: molecule 65 cm, console panels 45 cm, side panels 45 cm, menu bar 40 cm.
-=======
 // Units are centimetres. Layout around the head (yaw > 0 = left, pitch > 0 = up), one of three presets
 // (session.panelLayout, Claude Generated 2026; distances, gaps and panel scale per preset in
 // Style.layoutDistances):
@@ -48,7 +46,6 @@
 // thumbsticks turn, tilt and push it (VrPanelHost.adjust) instead of moving the user or the molecule. Help, tutorial and file browser share their spot (one closes the others); the file browser
 // is a child of Structure and moves with it. The menu bar never hides, so hidden panels are always one
 // click away. Surroundings are world-fixed at the floor and do not follow "Recenter".
->>>>>>> xr-usability
 // The hands can also carry the molecule (moleculeOffset).
 import QtQuick
 import QtQuick3D
@@ -441,7 +438,6 @@ Node {
         tutorialPanel.restart()
         tutorialVisible = true
     }
-<<<<<<< HEAD
     /// Reopen the tutorial where it was left (menu bar; Claude Generated 2026): its Help button closes it,
     /// so restarting here would lose the step. A finished tour starts over.
     function resumeTutorial() {
@@ -450,9 +446,6 @@ Node {
         tutorialVisible = true
     }
     /// A gesture was done (rotate, carry, zoom, select, walk, turn, panelsShown, panelMove): the
-=======
-    /// A gesture was done (rotate, carry, zoom, select, walk, turn, panelsShown, panelMove, panelAdjust): the
->>>>>>> xr-usability
     /// tutorial finishes its step if it waits for it. Called by viewerxr.qml and VrHandInput.qml.
     function reportAction(name) {
         if (tutorialVisible)
